@@ -21,7 +21,16 @@ ENTRY = (
 )
 
 
+def validate_entry(text: str) -> None:
+    """Reject control characters and out-of-range lengths before writing."""
+    if not 1 <= len(text) <= 120:
+        raise ValueError(f"entry must be 1-120 characters, got {len(text)}")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text):
+        raise ValueError("entry must not contain control characters")
+
+
 def main() -> None:
+    validate_entry(ENTRY)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
